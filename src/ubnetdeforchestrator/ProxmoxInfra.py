@@ -38,13 +38,16 @@ class ProxmoxInfra(Infra):
         pools = self.proxmox.pools.get()
         sysSecTeams = []
         for pool in pools:
-            poolName: str = pool['poolid']
-            if poolName.startswith("SysSecTeam"):
-                teamName = poolName.removeprefix("SysSecTeam")
-                teamName = teamName[0:2]
-                teamName = int(teamName)
-                if teamName not in sysSecTeams:
-                    sysSecTeams.append(int(teamName))
+            try:
+                poolName: str = pool['poolid']
+                if poolName.startswith("SysSecTeam"):
+                    teamName = poolName.removeprefix("SysSecTeam")
+                    teamName = teamName[0:2]
+                    teamName = int(teamName)
+                    if teamName not in sysSecTeams:
+                        sysSecTeams.append(int(teamName))
+            except:
+                continue
         
         teams = []
         for sysSecTeam in sysSecTeams:
@@ -72,7 +75,7 @@ class ProxmoxInfra(Infra):
         # TODO: THIS NEEDS TO BE CHANGED TO BE DYNAMIC
         print(f"Deploying {vm['vmid']} which is {vm['name']} to {vhost} for team {team.team_number}")
         # print(f"Pool name {self._get_pool_name(team)}")
-        self.proxmox(f"nodes/{vhost}/{self._get_vm_type(vm)}/{vm['vmid']}/clone").post(newid=nextid, name=f"{vm['name']}-deployed", pool=self._get_pool_name(team))
+        self.proxmox(f"nodes/{vhost}/{self._get_vm_type(vm)}/{vm['vmid']}/clone").post(newid=nextid, name=f"pfSenseRouter", pool=self._get_pool_name(team))
     
     def _find_template_for_team(self, team: Team, vmIdentifier: str):
         vm = self._find_vm(vmIdentifier)

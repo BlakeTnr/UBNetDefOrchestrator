@@ -16,5 +16,7 @@ def deploy_vm_callback(host, username, password, vmid, realm="pve"):
     teams = infra.getTeams()
 
     for team in teams:
+        if(team.team_number != 36):
+            continue
         infra.deploy_vm(team, vmid)
         # break

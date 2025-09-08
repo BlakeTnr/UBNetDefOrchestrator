@@ -19,17 +19,32 @@ app = typer.Typer()
 def load_students_callback(host, username, password, csvpath, mattermosturl, mattermostusername, mattermostpassword, realm="pve"):
     infra = ProxmoxInfra(host, username, password, realm)
     
-    teamStudentMappings = process_team_csv(csvpath)
+    # teamStudentMappings = process_team_csv(csvpath)
     
-    for teamStudentMapping in teamStudentMappings:
-        team = teamStudentMapping[0]
-        student = teamStudentMapping[1]
-        password = generate_password(length=8)
-        infra.createStudent(student, password)
-        # _notify_student(mattermosturl, mattermostusername, mattermostpassword, student, password)
+    studentCombos = ["munshiab:l5ZJjoce","idadesan:XGNSmK6t","sadsule:3ZaKOXX9","zanebial:rKr71eYy","mrbienie:nYmjroY1","tmburket:3sWOsb2V","vchan29:P65x0mMq","jacobcom:rBObNWqd","kgcrooks:XRqigv1n","ddabreo:6voU2ZEp","renchill:KIJpzvvF","rcfurey:3fNOK1jW","mohithna:HI4DIK8G","tahahaya:njJX2oAl","cmheeb:2SvNerLM","changyej:M4RMDNHe","mikajkar:gZnTErnu","ikimos:InpzHsFz","mkumah:tgH7LdGa","tleung7:55FuIt6S","jrmascio:W6DDqlpt","ethanmes:MT4CMlG4","jaiminku:qkqvcxlK","ap248:U8gYr7Ky","dparthip:HayIASw2","eshwarad:UDtcUCAe","adamroes:18jdmVl2","cmtranqu:Z2HkTmPh","cdwaasdo:CGQBaYd3","mwalsh6:meGUYA1Z","donaldya:GIgfPEM4","kaylayan:RH938w3E","sebsmith:SsHht6OA","rowansay:Nz4K60Q4","bjdupuis:gfVerV95"]
+    
+
+    printingAgain = False
+    for studentCombo in studentCombos:
+        username = studentCombo.split(':')[0]
+        password = studentCombo.split(':')[1]
+        if(username == "mkumah"):
+            printingAgain = True
+
+        if(not printingAgain):
+            print(f"Skipping {username}")
+        student = Student(username)
+        # team = teamStudentMapping[0]
+        # student = teamStudentMapping[1]
+        # password = generate_password(length=8)
+        # infra.createStudent(student, password)
+        try:
+            _notify_student(mattermosturl, mattermostusername, mattermostpassword, student, password)
+        except Exception:
+            print(f"student {student.identifier} was not able to send")
         
-        infra.assignStudentToTeam(student, team)
-        print(f":white_check_mark: {student.identifier}:{password} assigned to {team.team_number}")
+        # infra.assignStudentToTeam(student, team)
+        # print(f":white_check_mark: {student.identifier}:{password} assigned to {team.team_number}")
 
 def _notify_student(mattermostUrl, mattermostUsername, mattermostPassword, student: Student, studentPassword):
     mattermost = Driver({
@@ -60,7 +75,7 @@ def _create_dm_channel(mattermost, student):
 def _send_notification_message(mattermost, channelID, username, password):
     mattermost.posts.create_post(options={
     'channel_id': channelID,
-    'message': f"Hello, your new username for cdr-vm.cse.buffalo.edu is '{username}' and your password is '{password}'"
+    'message': f"Hello, your new username for https://cdr-vm.cse.buffalo.edu:8006 is '{username}' and your password is '{password}'"
     })
 
 def _get_dm_channel(mattermost, otherPerson):
